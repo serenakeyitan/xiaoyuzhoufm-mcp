@@ -1,6 +1,17 @@
-# Xiaoyuzhou FM MCP Server (小宇宙播客 MCP 服务器)
+# Xiaoyuzhou FM MCP Server (小宇宙播客 MCP 服务器) - With Proxy Support
+
+本项目是 [MosesHe/xiaoyuzhoufm-mcp](https://github.com/MosesHe/xiaoyuzhoufm-mcp) 的分支版本，增加了代理支持功能。
 
 本项目用 Go 语言实现了一个 MCP (Model Context Protocol) 服务器，用于与小宇宙FM 的 API 进行交互。它允许大语言模型 (LLM) 通过 MCP 工具访问小宇宙播客的信息。
+
+## 🔄 主要改进 (Fork Modifications)
+
+此分支版本相比原版增加了以下功能：
+
+### 代理支持 (Proxy Support)
+- **自动代理检测**: HTTP 客户端自动检测并使用系统代理设置
+- **环境变量支持**: 支持标准的 `HTTP_PROXY`, `HTTPS_PROXY`, 和 `NO_PROXY` 环境变量
+- **专用代理配置**: 支持通过 `XIAOYUZHOU_PROXY` 环境变量设置专用代理，优先级高于系统代理
 
 ## 主要功能
 
@@ -35,7 +46,39 @@ go build ./cmd/xiaoyuzhoufm-mcp/...
 ```
 这会在项目根目录下生成 `xiaoyuzhoufm-mcp.exe` (Windows) 或 `xiaoyuzhoufm-mcp` (Linux/macOS) 可执行文件。
 
-### 3. 初始化（登录）
+### 3. 配置代理（可选）
+
+如果需要通过代理访问小宇宙 API，可以使用以下方式配置：
+
+#### 方式一：使用系统代理环境变量
+```bash
+# Linux/macOS
+export HTTP_PROXY=http://proxy.example.com:8080
+export HTTPS_PROXY=http://proxy.example.com:8080
+export NO_PROXY=localhost,127.0.0.1
+
+# Windows (PowerShell)
+$env:HTTP_PROXY="http://proxy.example.com:8080"
+$env:HTTPS_PROXY="http://proxy.example.com:8080"
+$env:NO_PROXY="localhost,127.0.0.1"
+```
+
+#### 方式二：使用专用代理环境变量
+```bash
+# 此变量优先级高于 HTTP_PROXY/HTTPS_PROXY
+export XIAOYUZHOU_PROXY=http://proxy.example.com:8080
+```
+
+#### 方式三：支持 SOCKS5 代理
+```bash
+# SOCKS5 代理示例
+export XIAOYUZHOU_PROXY=socks5://127.0.0.1:1080
+
+# 带认证的 SOCKS5 代理
+export XIAOYUZHOU_PROXY=socks5://username:password@proxy.example.com:1080
+```
+
+### 4. 初始化（登录）
 
 首次使用时，需要通过以下命令进行登录认证：
 
@@ -54,7 +97,7 @@ go build ./cmd/xiaoyuzhoufm-mcp/...
 
 成功登录后，认证令牌将保存在用户主目录下的 `~/.mcp/xiaoyuzhoufm-mcp/token.json` 文件中。
 
-### 4. 使用服务器（以Cherry Studio为例）
+### 5. 使用服务器（以Cherry Studio为例）
 
 1. 打开Cherry Studio，进入设置—— MCP 服务器，点击右上角添加服务器。
 ![MCP服务器设置-1](docs/images/cherry-studio-1.png)
@@ -71,7 +114,7 @@ go build ./cmd/xiaoyuzhoufm-mcp/...
 
 服务器启动时会自动从 `~/.mcp/xiaoyuzhoufm-mcp/token.json` 加载认证令牌。如果令牌不存在或已失效，服务器会提示您先运行初始化命令。
 
-### 5. 令牌管理
+### 6. 令牌管理
 
 - 令牌文件存储在：`~/.mcp/xiaoyuzhoufm-mcp/token.json`
 - 令牌格式为 JSON，包含以下字段：
